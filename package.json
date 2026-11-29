@@ -1,0 +1,24 @@
+{
+  "name": "ci-doctor",
+  "version": "0.1.0",
+  "description": "Finds where a repo's GitHub Actions time goes: slow jobs and steps, missing dependency caches, flaky re-runs, superseded runs that keep burning minutes.",
+  "type": "module",
+  "bin": { "ci-doctor": "dist/cli.js" },
+  "scripts": {
+    "start": "tsx src/cli.ts",
+    "build": "tsc -p .",
+    "test": "vitest run",
+    "typecheck": "tsc -p . --noEmit"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT",
+  "dependencies": {
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  }
+}
