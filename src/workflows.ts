@@ -89,6 +89,9 @@ export function parseWorkflow(file: WorkflowFile): WorkflowInfo | undefined {
 const cacheOn = (v: unknown): boolean =>
 	v !== undefined && v !== null && v !== "" && v !== false && String(v).toLowerCase() !== "false";
 
+/** A literal `false` input (YAML boolean or the string "false"); expressions are not counted. */
+const isFalse = (v: unknown): boolean => v === false || (typeof v === "string" && v.trim().toLowerCase() === "false");
+
 const usesAction = (s: StepInfo, action: string) => s.uses?.split("@")[0]?.toLowerCase() === action;
 
 export interface CacheGap {
@@ -148,8 +151,10 @@ export function findCacheGaps(wf: WorkflowInfo, composites: Composites = new Map
 			const setup = steps.find((s) => usesAction(s, "actions/setup-node"));
 			const pnpmSetup = steps.find((s) => usesAction(s, "pnpm/action-setup"));
 			const cached = cacheOn(setup?.with.cache) || cacheOn(pnpmSetup?.with.cache);
+			// `package-manager-cache: false` is a deliberate opt-out (common in publish jobs): leave it alone.
+			const optedOut = setup !== undefined && isFalse(setup.with["package-manager-cache"]);
 			const bun = steps.some((s) => usesAction(s, "oven-sh/setup-bun"));
-			if (!cached && !bun)
+			if (!cached && !bun && !optedOut)
 				gaps.push({ job, ecosystem: "node", installSteps: nodeInstalls, setupStep: job.steps.find((s) => s === setup) });
 		}
 

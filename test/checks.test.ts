@@ -130,6 +130,31 @@ jobs:
 	});
 });
 
+describe("cache opt-out", () => {
+	test("setup-node with package-manager-cache: false opted out on purpose and is not patched", () => {
+		// Shape of a publish job (e.g. Mastra's npm-publish.yml) that turns caching off deliberately.
+		const text = `name: Publish
+on: workflow_dispatch
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm publish -r
+`;
+		const w = wf(".github/workflows/npm-publish.yml", text);
+		const gaps = findCacheGaps(w);
+		expect(gaps).toHaveLength(0);
+		expect(patchCacheGaps({ path: w.file, text }, gaps, ["pnpm-lock.yaml"])).toBeUndefined();
+	});
+});
+
 describe("run history", () => {
 	test("a run overtaken by a newer push counts only the minutes after the push", () => {
 		const r1 = run({ id: 1, created_at: t(0), updated_at: t(10) });
